@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulasi Segitiga Bola Langit (P-Z-X)</title>
+  <title>Simulasi Segitiga Bola Langit (P-Z-X) - Lengkap</title>
   <style>
     :root {
       --bg-main: #060913;
@@ -20,11 +20,7 @@
       --accent-red: #f87171;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -42,7 +38,7 @@
 
     .container {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       background: rgba(13, 19, 36, 0.85);
       border: 1px solid var(--border-color);
       border-radius: 20px;
@@ -51,179 +47,72 @@
       backdrop-filter: blur(10px);
     }
 
-    header {
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
+    header { margin-bottom: 20px; text-align: center; }
     header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
       background: linear-gradient(90deg, #fff, var(--text-secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
     }
-
-    header p {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
+    header p { font-size: 13px; color: var(--text-secondary); }
 
     #canvas-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 680 / 480;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
-      background: #070b16;
-      margin-bottom: 20px;
+      position: relative; width: 100%; aspect-ratio: 700 / 500;
+      border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8); background: #070b16; margin-bottom: 20px;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    canvas { display: block; width: 100%; height: 100%; }
 
     /* Kontrol Slider */
     .ctrl-group {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-      background: var(--bg-card);
-      padding: 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px; margin-bottom: 20px; background: var(--bg-card); padding: 16px;
+      border-radius: 14px; border: 1px solid var(--border-color);
     }
-
-    .ctrl-item {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .ctrl-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-    }
-
-    .ctrl-label {
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
+    .ctrl-item { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .ctrl-label { font-weight: 600; color: var(--text-primary); }
     .ctrl-val {
-      font-family: monospace;
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-family: monospace; font-size: 14px; font-weight: bold; color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1); padding: 2px 8px; border-radius: 6px;
     }
-
-    .ctrl-desc {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .ctrl-desc { font-size: 11px; color: var(--text-muted); }
 
     input[type=range] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 3px;
-      outline: none;
-      transition: background 0.2s;
+      -webkit-appearance: none; width: 100%; height: 6px;
+      background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none;
     }
-
     input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      cursor: pointer;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
-      transition: transform 0.1s, background-color 0.2s;
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent-blue); cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); transition: transform 0.1s;
     }
-
-    input[type=range]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: #7dd3fc;
-    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); background: #7dd3fc; }
 
     /* Kartu Info Data */
+    .section-title { font-size: 13px; font-weight: 600; color: var(--accent-purple); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    
     .info-box {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
     }
-
-    @media (max-width: 500px) {
-      .info-box { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 550px) { .info-box { grid-template-columns: repeat(2, 1fr); } }
 
     .info-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px;
-      transition: border-color 0.2s;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 12px; transition: border-color 0.2s;
     }
-
-    .info-card:hover {
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
-    .info-card .label {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-
-    .info-card .val {
-      font-size: 16px;
-      font-weight: 700;
-      font-family: monospace;
-      color: var(--text-primary);
-    }
+    .info-card:hover { border-color: rgba(255, 255, 255, 0.25); }
+    .info-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .info-card .val { font-size: 16px; font-weight: 700; font-family: monospace; color: var(--text-primary); }
+    .info-card .sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
 
     /* Legenda */
     .legend {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border-color);
-      font-size: 12px;
-      color: var(--text-secondary);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      padding-top: 14px; border-top: 1px dashed var(--border-color); font-size: 12px; color: var(--text-secondary);
     }
-
-    .leg-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .leg-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      box-shadow: 0 0 6px currentColor;
-    }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
   </style>
 </head>
 <body>
@@ -231,7 +120,7 @@
 <div class="container">
   <header>
     <h1>Simulasi Segitiga Bola Langit (P-Z-X)</h1>
-    <p>Visualisasi posisi pengamat, kutub, zenit, dan koordinat bintang di kubah langit</p>
+    <p>Lihat hubungan posisi pengamat, kutub, zenit, dan koordinat bintang di langit</p>
   </header>
 
   <div id="canvas-wrap">
@@ -254,7 +143,7 @@
         <span class="ctrl-val" id="dec-v">20°</span>
       </div>
       <input type="range" id="dec" min="-80" max="80" value="20">
-      <span class="ctrl-desc">Tinggi/rendahnya bintang dari ekuator</span>
+      <span class="ctrl-desc">Tinggi/rendahnya bintang dari ekuator langit</span>
     </div>
 
     <div class="ctrl-item">
@@ -263,17 +152,37 @@
         <span class="ctrl-val" id="ha-v">30°</span>
       </div>
       <input type="range" id="ha" min="-180" max="180" value="30">
-      <span class="ctrl-desc">Pergerakan waktu / rotasi bola langit</span>
+      <span class="ctrl-desc">Waktu pergerakan rotasi langit (1 jam = 15°)</span>
     </div>
   </div>
 
+  <div class="section-title">✨ Sisi-Sisi Segitiga Langit (P-Z-X)</div>
+  <div class="info-box" style="margin-bottom: 15px;">
+    <div class="info-card" style="border-color: rgba(248,113,113,0.3)">
+      <div class="label" style="color:var(--accent-red)">Sisi PX (Polar Dist.)</div>
+      <div class="val" id="i-px" style="color:var(--accent-red)">70.0°</div>
+      <div class="sub">Rumus: 90° - Deklinasi (δ)</div>
+    </div>
+    <div class="info-card" style="border-color: rgba(248,113,113,0.3)">
+      <div class="label" style="color:var(--accent-red)">Sisi PZ (Co-Latitude)</div>
+      <div class="val" id="i-pz" style="color:var(--accent-red)">83.0°</div>
+      <div class="sub">Rumus: 90° - |Lintang (φ)|</div>
+    </div>
+    <div class="info-card" style="border-color: rgba(248,113,113,0.3)">
+      <div class="label" style="color:var(--accent-red)">Sisi XZ (Jarak Zenit z)</div>
+      <div class="val" id="i-xz" style="color:var(--accent-red)">—</div>
+      <div class="sub">Rumus: 90° - Ketinggian (h)</div>
+    </div>
+  </div>
+
+  <div class="section-title">📍 Koordinat Pengamat & Bintang</div>
   <div class="info-box">
-    <div class="info-card"><div class="label">Posisi Lintang (φ)</div><div class="val" id="i-lat">-7° S</div></div>
-    <div class="info-card"><div class="label">Azimut Bintang (A)</div><div class="val" id="i-az" style="color:var(--accent-orange)">—</div></div>
-    <div class="info-card"><div class="label">Ketinggian / Alt (h)</div><div class="val" id="i-alt" style="color:var(--accent-orange)">—</div></div>
-    <div class="info-card"><div class="label">Jarak Zenit (z)</div><div class="val" id="i-z">—</div></div>
-    <div class="info-card"><div class="label">Deklinasi (δ)</div><div class="val" id="i-dec">20°</div></div>
-    <div class="info-card"><div class="label">Sudut Jam (H)</div><div class="val" id="i-ha">30°</div></div>
+    <div class="info-card"><div class="label">Posisi Lintang (φ)</div><div class="val" id="i-lat">-7° S</div><div class="sub">Lokasi Kamu di Bumi</div></div>
+    <div class="info-card"><div class="label">Ketinggian / Alt (h)</div><div class="val" id="i-alt" style="color:var(--accent-orange)">—</div><div class="sub">Tinggi dari Cakrawala</div></div>
+    <div class="info-card"><div class="label">Azimut Bintang (A)</div><div class="val" id="i-az" style="color:var(--accent-orange)">—</div><div class="sub">Arah Kompas Bintang</div></div>
+    <div class="info-card"><div class="label">Deklinasi (δ)</div><div class="val" id="i-dec">20°</div><div class="sub">Khatulistiwa Langit</div></div>
+    <div class="info-card"><div class="label">Sudut Jam (H)</div><div class="val" id="i-ha">30°</div><div class="sub">Posisi Waktu Rotasi</div></div>
+    <div class="info-card"><div class="label">Pusat Langit</div><div class="val" style="color:var(--accent-green); font-size:14px;">Posisi Kamu</div><div class="sub">Berdiri di tanah horizon</div></div>
   </div>
 
   <div class="legend">
@@ -281,7 +190,7 @@
     <div class="leg-item"><div class="leg-dot" style="background:#4ade80; color:#4ade80"></div>Meridian</div>
     <div class="leg-item"><div class="leg-dot" style="background:#fb923c; color:#fb923c"></div>X (Bintang Target)</div>
     <div class="leg-item"><div class="leg-dot" style="background:#c084fc; color:#c084fc"></div>Segitiga Navigasi (P-Z-X)</div>
-    <div class="leg-item"><div class="leg-dot" style="background:#f87171; color:#f87171"></div>Sisi Sudut Langit</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#f87171; color:#f87171"></div>Sisi Langit (PX, PZ, XZ)</div>
   </div>
 </div>
 
@@ -290,13 +199,12 @@ const cv = document.getElementById('sky');
 const ctx = cv.getContext('2d');
 const wrap = document.getElementById('canvas-wrap');
 
-let W = 680, H = 480;
-let CX = W/2, CY = H/2 + 15;
-let R = 175; // Radius bola langit
+let W = 700, H = 500;
+let CX = W/2, CY = H/2 + 10;
+let R = 185; 
 
 let lat = -7, dec = 20, ha = 30;
 
-// Auto-scale High DPI (Retina Display) agar canvas tidak buram
 function resizeCanvas() {
   const rect = wrap.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
@@ -307,7 +215,7 @@ function resizeCanvas() {
   W = rect.width;
   H = rect.height;
   CX = W / 2;
-  CY = H / 2 + 10;
+  CY = H / 2 + 5;
   R = Math.min(W, H) * 0.38;
   draw();
 }
@@ -389,7 +297,7 @@ function compute(phi, dec, H) {
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
-  // Background Angkasa Gelap
+  // Background Angkasa
   const grad = ctx.createRadialGradient(CX, CY, 0, CX, CY, R * 1.5);
   grad.addColorStop(0, '#0f172a');
   grad.addColorStop(0.7, '#080d1a');
@@ -432,10 +340,10 @@ function draw() {
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 11px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(l, x, y + (a === 0 ? -8 : a === 180 ? 15 : 4));
+    ctx.fillText(l, x, y + (a === 0 ? -8 : a === 180 ? 16 : 4));
   });
 
-  // Lingkaran Ketinggian (Altitude grids: 15°, 30°, 45°, 60°, 75°)
+  // Lingkaran Ketinggian (Altitude grids)
   [15, 30, 45, 60, 75].forEach(alt => {
     const rr = R * (90 - alt) / 90;
     ctx.beginPath();
@@ -449,7 +357,17 @@ function draw() {
     ctx.fillText(alt + '°', CX + rr + 4, CY + 3);
   });
 
-  // Zenit (Titik tepat di atas kepala)
+  // Penanda POSISI KAMU DI PUSAT
+  ctx.beginPath();
+  ctx.arc(CX, CY, 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#4ade80';
+  ctx.fill();
+  ctx.fillStyle = '#4ade80';
+  ctx.font = '10px system-ui';
+  ctx.textAlign = 'left';
+  ctx.fillText('Kamu (Pusat)', CX + 6, CY + 12);
+
+  // Zenit (Z)
   const { x: zx, y: zy } = project(90, 0);
 
   let pole_alt, pole_az, poleName;
@@ -479,7 +397,6 @@ function draw() {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Label Ekuator
   const { x: eqx, y: eqy } = project(compute(lat, 0, 45).alt, compute(lat, 0, 45).az);
   ctx.fillStyle = '#38bdf8';
   ctx.font = '600 11px system-ui';
@@ -499,7 +416,7 @@ function draw() {
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Titik Kutub Langit (P)
+  // Kutub Langit (P)
   const { x: px, y: py } = project(pole_alt, pole_az);
   ctx.beginPath();
   ctx.arc(px, py, 5, 0, Math.PI * 2);
@@ -513,7 +430,7 @@ function draw() {
   ctx.textAlign = 'left';
   ctx.fillText(poleName, px + 8, py + 4);
 
-  // Titik Zenit (Z)
+  // Zenit (Z)
   ctx.beginPath();
   ctx.arc(zx, zy, 5, 0, Math.PI * 2);
   ctx.fillStyle = '#38bdf8';
@@ -529,11 +446,16 @@ function draw() {
   const { alt: star_alt, az: star_az, zd: star_zd } = compute(lat, dec, ha);
   const { x: sx, y: sy } = project(star_alt, star_az);
 
+  // Hitung Panjang Sisi Langit
+  const val_px = 90 - dec;
+  const val_pz = 90 - Math.abs(lat);
+  const val_xz = 90 - star_alt;
+
   // Gambar Segitiga Bola Navigasi (P-Z-X)
   if (star_alt > -5) {
-    drawArc([star_alt, star_az], [90, 0], '#f87171', 2); // Z-X
-    drawArc([pole_alt, pole_az], [star_alt, star_az], '#f87171', 2); // P-X
-    drawArc([pole_alt, pole_az], [90, 0], '#f87171', 2); // P-Z
+    drawArc([star_alt, star_az], [90, 0], '#f87171', 2); // Z-X (Sisi XZ / Jarak Zenit)
+    drawArc([pole_alt, pole_az], [star_alt, star_az], '#f87171', 2); // P-X (Sisi PX / Polar Dist)
+    drawArc([pole_alt, pole_az], [90, 0], '#f87171', 2); // P-Z (Sisi PZ / Co-Lat)
 
     const steps = 25;
     ctx.beginPath();
@@ -546,6 +468,22 @@ function draw() {
     ctx.closePath();
     ctx.fillStyle = 'rgba(192, 132, 252, 0.15)';
     ctx.fill();
+
+    // Tulis Label Sisi di Garis Lengkung Langsung
+    ctx.fillStyle = '#f87171';
+    ctx.font = 'bold 11px system-ui';
+    
+    // Label XZ (di tengah garis X-Z)
+    const {x: xz_x, y: xz_y} = project((star_alt + 90)/2, star_az);
+    ctx.fillText(`XZ=${val_xz.toFixed(0)}°`, xz_x + 6, xz_y - 2);
+
+    // Label PZ (di tengah garis P-Z)
+    const {x: pz_x, y: pz_y} = project((pole_alt + 90)/2, pole_az);
+    ctx.fillText(`PZ=${val_pz.toFixed(0)}°`, pz_x - 45, pz_y);
+
+    // Label PX (di sekitar garis P-X)
+    const {x: px_x, y: px_y} = project((star_alt + pole_alt)/2, (star_az + pole_az)/2);
+    ctx.fillText(`PX=${val_px.toFixed(0)}°`, px_x + 6, px_y + 12);
   }
 
   // Titik Bintang (X)
@@ -567,10 +505,10 @@ function draw() {
   ctx.textAlign = 'left';
   ctx.fillText('X (Bintang)', sx + 12, sy + 4);
 
-  // Label Sudut Sisi (h = altitude)
+  // Label Ketinggian (h)
   const mid_alt = star_alt / 2;
   const { x: ax_l, y: ay_l } = project(mid_alt, star_az);
-  ctx.fillStyle = '#f87171';
+  ctx.fillStyle = '#fb923c';
   ctx.font = '600 11px system-ui';
   ctx.fillText('h=' + star_alt.toFixed(1) + '°', ax_l + 8, ay_l);
 
@@ -582,21 +520,25 @@ function draw() {
     ctx.fillText('⚠ Bintang sedang terbenam (di bawah cakrawala)', CX, CY + R - 25);
   }
 
-  // Update Teks Panel Info
+  // Update Data di Panel Kartu Info
   document.getElementById('i-lat').textContent = Math.abs(lat) + '° ' + (lat >= 0 ? 'Utara (U)' : 'Selatan (S)');
   document.getElementById('i-dec').textContent = dec + '°';
   document.getElementById('i-ha').textContent = ha + '°';
   document.getElementById('i-alt').textContent = star_alt.toFixed(1) + '°';
   document.getElementById('i-az').textContent = star_az.toFixed(1) + '°';
-  document.getElementById('i-z').textContent = star_zd.toFixed(1) + '°';
+  
+  document.getElementById('i-px').textContent = val_px.toFixed(1) + '°';
+  document.getElementById('i-pz').textContent = val_pz.toFixed(1) + '°';
+  document.getElementById('i-xz').textContent = star_alt >= 0 ? val_xz.toFixed(1) + '°' : 'Terbenam';
 
-  // Gambar miniatur Bumi di pojok kiri bawah
+  // Gambar Globe Bumi Kiri Bawah (Di-upgrade dengan panah dan arah)
   drawEarth(lat);
 }
 
 function drawEarth(phi) {
-  const ex = 65, ey = H - 65, er = 38;
+  const ex = 75, ey = H - 75, er = 42;
   
+  // Lingkaran Bumi
   ctx.beginPath();
   ctx.arc(ex, ey, er, 0, Math.PI * 2);
   ctx.fillStyle = '#0f172a';
@@ -605,21 +547,44 @@ function drawEarth(phi) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
+  // Garis Ekuator Bumi
   ctx.beginPath();
   ctx.moveTo(ex - er, ey);
   ctx.lineTo(ex + er, ey);
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
   ctx.stroke();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.5)';
+  ctx.font = '8px system-ui';
+  ctx.fillText('Ekuator', ex - er + 5, ey - 3);
 
+  // Poros Utara - Selatan Bumi
   ctx.beginPath();
-  ctx.moveTo(ex, ey - er - 6);
-  ctx.lineTo(ex, ey + er + 6);
+  ctx.moveTo(ex, ey - er - 8);
+  ctx.lineTo(ex, ey + er + 8);
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
   ctx.stroke();
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 9px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('U', ex, ey - er - 10);
+  ctx.fillText('S', ex, ey + er + 16);
 
+  // Posisi Pengamat di Globe
   const phi_rad = deg(phi);
   const ox = ex + er * Math.cos(Math.PI/2 - phi_rad) * 0.95;
   const oy = ey - er * Math.sin(Math.PI/2 - phi_rad) * 0.95;
+  
+  // Panah menunjuk ke arah Zenit (Tegak lurus ke atas kepala pengamat)
+  const z_dir_x = Math.cos(Math.PI/2 - phi_rad);
+  const z_dir_y = -Math.sin(Math.PI/2 - phi_rad);
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.lineTo(ox + z_dir_x * 20, oy + z_dir_y * 20);
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  
+  // Titik Kepala Pengamat
   ctx.beginPath();
   ctx.arc(ox, oy, 4, 0, Math.PI * 2);
   ctx.fillStyle = '#fb923c';
@@ -628,13 +593,18 @@ function drawEarth(phi) {
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-  ctx.font = '600 10px system-ui';
+  // Teks Keterangan Globe
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 9px system-ui';
   ctx.textAlign = 'left';
-  ctx.fillText('Kamu di Bumi', ex - 30, ey + er + 16);
+  ctx.fillText('↗ Arah Zenit (Z)', ox + z_dir_x * 20 - 5, oy + z_dir_y * 20 - 4);
+  
+  ctx.fillStyle = '#f0f4f8';
+  ctx.font = '600 11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('Posisi Kamu di Bumi', ex, ey + er + 30);
 }
 
-// Inisialisasi awal
 resizeCanvas();
 </script>
 </body>
