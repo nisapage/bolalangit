@@ -547,7 +547,7 @@ function drawEarth(phi) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Garis Ekuator Bumi
+  // Garis Ekuator Bumi (Horizontal di tengah)
   ctx.beginPath();
   ctx.moveTo(ex - er, ey);
   ctx.lineTo(ex + er, ey);
@@ -557,7 +557,7 @@ function drawEarth(phi) {
   ctx.font = '8px system-ui';
   ctx.fillText('Ekuator', ex - er + 5, ey - 3);
 
-  // Poros Utara - Selatan Bumi
+  // Poros Utara - Selatan Bumi (Vertikal)
   ctx.beginPath();
   ctx.moveTo(ex, ey - er - 8);
   ctx.lineTo(ex, ey + er + 8);
@@ -569,14 +569,16 @@ function drawEarth(phi) {
   ctx.fillText('U', ex, ey - er - 10);
   ctx.fillText('S', ex, ey + er + 16);
 
-  // Posisi Pengamat di Globe
+  // REVISI POSISI PENGAMAT: Langsung gunakan phi_rad tanpa dikurangi dari PI/2
+  // Pada kanvas, Y negatif adalah ke atas (Utara), Y positif ke bawah (Selatan)
   const phi_rad = deg(phi);
-  const ox = ex + er * Math.cos(Math.PI/2 - phi_rad) * 0.95;
-  const oy = ey - er * Math.sin(Math.PI/2 - phi_rad) * 0.95;
+  const ox = ex + er * Math.cos(phi_rad) * 0.95;
+  const oy = ey - er * Math.sin(phi_rad) * 0.95;
   
-  // Panah menunjuk ke arah Zenit (Tegak lurus ke atas kepala pengamat)
-  const z_dir_x = Math.cos(Math.PI/2 - phi_rad);
-  const z_dir_y = -Math.sin(Math.PI/2 - phi_rad);
+  // REVISI ARAH PANAH ZENIT: Tegak lurus keluar dari pusat Bumi menuju posisi pengamat
+  const z_dir_x = Math.cos(phi_rad);
+  const z_dir_y = -Math.sin(phi_rad);
+  
   ctx.beginPath();
   ctx.moveTo(ox, oy);
   ctx.lineTo(ox + z_dir_x * 20, oy + z_dir_y * 20);
@@ -593,11 +595,11 @@ function drawEarth(phi) {
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  // Teks Keterangan Globe
+  // Teks Keterangan Globe (Posisi disesuaikan agar tidak bertumpuk saat di selatan)
   ctx.fillStyle = '#facc15';
   ctx.font = 'bold 9px system-ui';
   ctx.textAlign = 'left';
-  ctx.fillText('↗ Arah Zenit (Z)', ox + z_dir_x * 20 - 5, oy + z_dir_y * 20 - 4);
+  ctx.fillText('↗ Arah Zenit (Z)', ox + z_dir_x * 20 - 5, oy + z_dir_y * 20 + (phi < 0 ? 10 : -4));
   
   ctx.fillStyle = '#f0f4f8';
   ctx.font = '600 11px system-ui';
