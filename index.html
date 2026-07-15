@@ -1,357 +1,428 @@
+
 <style>
   h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  #canvas-wrap{position:relative;width:100%;max-width:680px;margin:0 auto}
   canvas{display:block;width:100%;border-radius:12px;background:#0a0f1e}
   .ctrl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:center;font-size:13px;color:var(--text-secondary)}
   .ctrl label{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .ctrl span{font-weight:500;color:var(--text-primary);min-width:28px}
   .info-box{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
   .info-card{background:var(--surface-1);border:0.5px solid var(--border);border-radius:8px;padding:8px 10px}
-  .info-card .lbl{font-size:11px;color:var(--text-muted);margin-bottom:2px}
+  .info-card .label{font-size:11px;color:var(--text-muted);margin-bottom:2px}
   .info-card .val{font-size:15px;font-weight:500;color:var(--text-primary)}
   .legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;font-size:12px;color:var(--text-secondary)}
   .leg-item{display:flex;align-items:center;gap:5px}
   .leg-dot{width:10px;height:10px;border-radius:50%}
 </style>
-<h2 class="sr-only">Animasi segitiga bola langit dengan diagram Bumi berlabel</h2>
-<canvas id="sky" width="680" height="480"></canvas>
+<h2 class="sr-only">Animasi segitiga bola langit — posisi pengamat dan koordinat benda langit</h2>
+<div id="canvas-wrap">
+  <canvas id="sky" width="680" height="480"></canvas>
+</div>
 <div class="ctrl">
-  <label>Lintang (φ) <input type="range" id="lat" min="-80" max="80" value="-7" style="width:90px">
+  <label>Lintang (φ) <input type="range" id="lat" min="-80" max="80" value="-7" style="width:100px">
     <span id="lat-v">-7°</span></label>
-  <label>Deklinasi δ <input type="range" id="dec" min="-80" max="80" value="20" style="width:90px">
+  <label>Deklinasi δ <input type="range" id="dec" min="-80" max="80" value="20" style="width:100px">
     <span id="dec-v">20°</span></label>
-  <label>Sudut Jam (H) <input type="range" id="ha" min="-90" max="90" value="30" style="width:90px">
+  <label>Asensio Rekta (H) <input type="range" id="ha" min="-90" max="90" value="30" style="width:100px">
     <span id="ha-v">30°</span></label>
 </div>
 <div class="info-box">
-  <div class="info-card"><div class="lbl">Lintang (φ)</div><div class="val" id="i-lat">-7° S</div></div>
-  <div class="info-card"><div class="lbl">Azimut (A)</div><div class="val" id="i-az">—</div></div>
-  <div class="info-card"><div class="lbl">Altitude (h)</div><div class="val" id="i-alt">—</div></div>
-  <div class="info-card"><div class="lbl">Zenit Distance (z)</div><div class="val" id="i-z">—</div></div>
-  <div class="info-card"><div class="lbl">Deklinasi (δ)</div><div class="val" id="i-dec">20°</div></div>
-  <div class="info-card"><div class="lbl">Sudut Jam (H)</div><div class="val" id="i-ha">30°</div></div>
+  <div class="info-card"><div class="label">Lintang (φ)</div><div class="val" id="i-lat">-7° S</div></div>
+  <div class="info-card"><div class="label">Azimut (A)</div><div class="val" id="i-az">—</div></div>
+  <div class="info-card"><div class="label">Altitude (h)</div><div class="val" id="i-alt">—</div></div>
+  <div class="info-card"><div class="label">Zenit Distance (z)</div><div class="val" id="i-z">—</div></div>
+  <div class="info-card"><div class="label">Deklinasi (δ)</div><div class="val" id="i-dec">20°</div></div>
+  <div class="info-card"><div class="label">Sudut Jam (H)</div><div class="val" id="i-ha">30°</div></div>
 </div>
 <div class="legend">
   <div class="leg-item"><div class="leg-dot" style="background:#4fc3f7"></div>Ekuator Langit</div>
   <div class="leg-item"><div class="leg-dot" style="background:#a5d6a7"></div>Meridian</div>
-  <div class="leg-item"><div class="leg-dot" style="background:#ffb74d"></div>Bintang (X)</div>
-  <div class="leg-item"><div class="leg-dot" style="background:#ce93d8"></div>Segitiga P–Z–X</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#ffb74d"></div>Bintang</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#ce93d8"></div>Segitiga Bola (P-Z-X)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#ef9a9a"></div>Sisi-sisi segitiga</div>
 </div>
 <script>
 const cv = document.getElementById('sky');
 const ctx = cv.getContext('2d');
-const W=680, H=480, CX=W/2, CY=H/2+20, R=180;
+const W = 680, H = 480;
+const CX = W/2, CY = H/2 + 20;
+const R = 180; // radius bola langit
 
-let lat=-7, dec=20, ha=30;
+let lat = -7, dec = 20, ha = 30;
 
-document.getElementById('lat').addEventListener('input',e=>{lat=+e.target.value;document.getElementById('lat-v').textContent=lat+'°';draw()});
-document.getElementById('dec').addEventListener('input',e=>{dec=+e.target.value;document.getElementById('dec-v').textContent=dec+'°';draw()});
-document.getElementById('ha').addEventListener('input',e=>{ha=+e.target.value;document.getElementById('ha-v').textContent=ha+'°';draw()});
+document.getElementById('lat').addEventListener('input', e=>{lat=+e.target.value;document.getElementById('lat-v').textContent=lat+'°';draw()});
+document.getElementById('dec').addEventListener('input', e=>{dec=+e.target.value;document.getElementById('dec-v').textContent=dec+'°';draw()});
+document.getElementById('ha').addEventListener('input', e=>{ha=+e.target.value;document.getElementById('ha-v').textContent=ha+'°';draw()});
 
 function deg(d){return d*Math.PI/180}
 function r2d(r){return r*180/Math.PI}
 
-function project(alt_deg,az_deg){
-  const alt=deg(alt_deg), az=deg(az_deg);
-  const zd=Math.PI/2-alt;
-  const r=R*(zd/(Math.PI/2));
-  return {x:CX+r*Math.sin(az), y:CY-r*Math.cos(az)};
+// Project spherical coords (altitude a, azimuth az) onto 2D
+// We use a stereographic-like projection centered at zenith
+function project(alt_deg, az_deg){
+  // alt = elevation above horizon, az = azimuth from N
+  const alt = deg(alt_deg);
+  const az = deg(az_deg);
+  // Distance from zenith = 90-alt
+  const zd = Math.PI/2 - alt;
+  const r = R * (zd / (Math.PI/2));
+  const x = CX + r * Math.sin(az);
+  const y = CY - r * Math.cos(az);
+  return {x, y};
 }
 
-function altaz_to_xyz(alt,az){
-  const a=deg(alt),z=deg(az);
-  return [Math.cos(a)*Math.sin(z),Math.cos(a)*Math.cos(z),Math.sin(a)];
+// Great circle arc between two points in (alt, az) space
+// We sample intermediate points using spherical interpolation
+function altaz_to_xyz(alt, az){
+  const a = deg(alt), z = deg(az);
+  return [Math.cos(a)*Math.sin(z), Math.cos(a)*Math.cos(z), Math.sin(a)];
 }
 
-function slerp(v1,v2,t){
-  const dot=Math.max(-1,Math.min(1,v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2]));
-  const ang=Math.acos(dot);
-  if(Math.abs(ang)<0.001)return v1;
-  const s=Math.sin(ang);
+function slerp(v1, v2, t){
+  const dot = v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2];
+  const cl = Math.max(-1,Math.min(1,dot));
+  const ang = Math.acos(cl);
+  if(Math.abs(ang)<0.001) return v1;
+  const s = Math.sin(ang);
   return [(Math.sin((1-t)*ang)/s)*v1[0]+(Math.sin(t*ang)/s)*v2[0],
           (Math.sin((1-t)*ang)/s)*v1[1]+(Math.sin(t*ang)/s)*v2[1],
           (Math.sin((1-t)*ang)/s)*v1[2]+(Math.sin(t*ang)/s)*v2[2]];
 }
 
 function xyz_to_altaz(v){
-  const alt=r2d(Math.asin(Math.max(-1,Math.min(1,v[2]))));
-  const az=r2d(Math.atan2(v[0],v[1]));
-  return [alt,(az+360)%360];
+  const alt = r2d(Math.asin(Math.max(-1,Math.min(1,v[2]))));
+  const az = r2d(Math.atan2(v[0],v[1]));
+  return [alt, (az+360)%360];
 }
 
-function drawArc(p1,p2,color,lw,dash=[]){
-  const v1=altaz_to_xyz(...p1),v2=altaz_to_xyz(...p2);
-  const steps=50;
-  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash);
+function drawArc(p1_altaz, p2_altaz, color, lw, dash=[]){
+  const v1 = altaz_to_xyz(...p1_altaz);
+  const v2 = altaz_to_xyz(...p2_altaz);
+  const steps = 40;
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.setLineDash(dash);
   for(let i=0;i<=steps;i++){
-    const v=slerp(v1,v2,i/steps);
-    const[a,az]=xyz_to_altaz(v);
-    if(90-a>93)continue;
-    const{x,y}=project(a,az);
-    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    const t = i/steps;
+    const v = slerp(v1,v2,t);
+    const [a,az] = xyz_to_altaz(v);
+    const {x,y} = project(a,az);
+    const zd = 90-a;
+    if(zd > 92) continue; // below horizon
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
   }
-  ctx.stroke();ctx.setLineDash([]);
+  ctx.stroke();
+  ctx.setLineDash([]);
 }
 
-function compute(phi,dec,H){
-  const p=deg(phi),d=deg(dec),h=deg(H);
-  const sinAlt=Math.sin(d)*Math.sin(p)+Math.cos(d)*Math.cos(p)*Math.cos(h);
-  const alt=r2d(Math.asin(Math.max(-1,Math.min(1,sinAlt))));
-  const cosAz=(Math.sin(d)-Math.sin(deg(alt))*Math.sin(p))/(Math.cos(deg(alt))*Math.cos(p)+1e-9);
-  let az=r2d(Math.acos(Math.max(-1,Math.min(1,cosAz))));
-  if(Math.sin(h)>0)az=360-az;
-  return {alt,az,zd:90-alt};
+function compute(phi, dec, H){
+  // phi = latitude, dec = declination, H = hour angle
+  const p=deg(phi), d=deg(dec), h=deg(H);
+  const sinAlt = Math.sin(d)*Math.sin(p) + Math.cos(d)*Math.cos(p)*Math.cos(h);
+  const alt = r2d(Math.asin(Math.max(-1,Math.min(1,sinAlt))));
+  const cosAz = (Math.sin(d)-Math.sin(deg(alt))*Math.sin(p))/(Math.cos(deg(alt))*Math.cos(p));
+  let az = r2d(Math.acos(Math.max(-1,Math.min(1,cosAz))));
+  if(Math.sin(h)>0) az = 360-az;
+  const zd = 90-alt;
+  return {alt, az, zd};
 }
 
 function draw(){
   ctx.clearRect(0,0,W,H);
 
-  // Sky bg
-  const grad=ctx.createRadialGradient(CX,CY,0,CX,CY,R);
-  grad.addColorStop(0,'#0d1b3e');grad.addColorStop(1,'#070e1c');
-  ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+  // Sky background
+  const grad = ctx.createRadialGradient(CX,CY,0,CX,CY,R);
+  grad.addColorStop(0,'#0d1b3e');
+  grad.addColorStop(1,'#070e1c');
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.fillStyle=grad;
+  ctx.fill();
 
-  // Stars
-  [[50,-20],[120,-40],[200,-50],[300,-45],[420,-25],[500,-60],[600,-10],[80,-70],[450,-75],[550,-30],[160,-80],[350,-15],[250,-65],[480,-40]].forEach(([ax,ay])=>{
-    const a=60+ay*0.5,az=((ax/W)*360+180)%360;
-    if(90-a>90)return;
-    const{x,y}=project(a,az);
-    ctx.beginPath();ctx.arc(x,y,1.2,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.45)';ctx.fill();
+  // Stars (random but fixed)
+  const stars = [[50,-20],[120,-40],[200,-50],[300,-45],[420,-25],[500,-60],[600,-10],[80,-70],[450,-75],[550,-30],[160,-80],[350,-15],[250,-65],[480,-40]];
+  stars.forEach(([ax,ay])=>{
+    const a = 60+ay*0.5, az = ((ax/W)*360+180)%360;
+    if(90-a > 90) return;
+    const {x,y} = project(a,az);
+    ctx.beginPath();
+    ctx.arc(x,y,1.2,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.fill();
   });
 
-  // Horizon
-  ctx.beginPath();ctx.arc(CX,CY,R,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='11px sans-serif';ctx.textAlign='center';
+  // Horizon circle
+  ctx.beginPath();
+  ctx.arc(CX,CY,R,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,0.15)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+
+  // Horizon label
+  ctx.fillStyle='rgba(255,255,255,0.3)';
+  ctx.font='11px sans-serif';
+  ctx.textAlign='center';
   ctx.fillText('CAKRAWALA',CX,CY+R+14);
 
-  // Cardinal points
+  // Cardinal points on horizon
   [['U',0],['T',90],['S',180],['B',270]].forEach(([l,a])=>{
-    const{x,y}=project(0,a);
-    ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+    const {x,y} = project(0,a);
+    ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.font='bold 11px sans-serif';
+    ctx.textAlign='center';
     ctx.fillText(l,x,y+1);
   });
 
-  // Altitude rings
+  // Altitude circles (15°, 30°, 45°, 60°, 75°)
   [15,30,45,60,75].forEach(alt=>{
-    const rr=R*(90-alt)/90;
-    ctx.beginPath();ctx.arc(CX,CY,rr,0,Math.PI*2);
-    ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=0.5;ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,0.2)';ctx.font='10px sans-serif';ctx.textAlign='left';
+    const rr = R*(90-alt)/90;
+    ctx.beginPath();
+    ctx.arc(CX,CY,rr,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.lineWidth=0.5;
+    ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.2)';
+    ctx.font='10px sans-serif';
+    ctx.textAlign='left';
     ctx.fillText(alt+'°',CX+rr+3,CY);
   });
 
-  // Pole
-  let pole_alt,pole_az,poleName;
-  if(lat>=0){pole_alt=lat;pole_az=0;poleName='P (Kutub U)';}
-  else{pole_alt=-lat;pole_az=180;poleName='P (Kutub S)';}
+  // Zenit
+  const Z_pt = [90, 0];
+  const {x:zx,y:zy} = project(90,0);
 
-  // Celestial equator
-  ctx.beginPath();ctx.strokeStyle='#4fc3f7';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
-  let started=false;
-  for(let Hh=-180;Hh<=180;Hh+=3){
-    const{alt:a,az:az2}=compute(lat,0,Hh);
-    if(90-a>90){started=false;continue;}
-    const{x,y}=project(a,az2);
-    if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+  // Compute Pole altaz: North Pole has alt=lat if lat>0, South if lat<0
+  // For observer at latitude phi:
+  // North celestial pole: alt=phi, az=0 (north)
+  // South: alt=-phi, az=180
+  let pole_alt, pole_az, poleName;
+  if(lat >= 0){
+    pole_alt = lat; pole_az = 0; poleName = 'P (Kutub U)';
+  } else {
+    pole_alt = -lat; pole_az = 180; poleName = 'P (Kutub S)';
   }
-  ctx.stroke();ctx.setLineDash([]);
-  const eq45=compute(lat,0,45);
-  const{x:eqx,y:eqy}=project(eq45.alt,eq45.az);
-  ctx.fillStyle='#4fc3f7';ctx.font='11px sans-serif';ctx.textAlign='left';
+
+  // Equator: declination 0. On horizon: when alt=0, H varies.
+  // Draw celestial equator as arc across sky
+  // Equator crosses meridian at alt = 90-|lat| (when H=0, south/north)
+  // We draw it as great circle at dec=0
+  // Sample az from 0..360 at dec=0:
+  const eqPts = [];
+  for(let az_e=0;az_e<360;az_e+=3){
+    // azimuth of equator point: use formula
+    // sin(alt)=sin(phi)*sin(0)+cos(phi)*cos(0)*cos(H) → depends on H
+    // Instead, parameterize by hour angle
+    const Hh = az_e - 180;
+    const {alt:a,az:az2} = compute(lat,0,Hh);
+    if(90-a<=90) eqPts.push([a,az2]);
+  }
+  // Draw equator
+  ctx.beginPath();
+  ctx.strokeStyle='#4fc3f7';
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([4,4]);
+  let started=false;
+  eqPts.forEach(([a,az2])=>{
+    const {x,y}=project(a,az2);
+    if(90-a>90){started=false;return;}
+    if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label equator
+  const {x:eqx,y:eqy} = project(compute(lat,0,45).alt,compute(lat,0,45).az);
+  ctx.fillStyle='#4fc3f7';
+  ctx.font='11px sans-serif';
   ctx.fillText('Ekuator Langit',eqx+4,eqy-4);
 
-  // Meridian dashed
-  for(let aa=0;aa<90;aa+=2){
-    drawArc([aa,0],[aa+2,0],'#a5d6a7',0.8,[3,4]);
-    drawArc([aa,180],[aa+2,180],'#a5d6a7',0.8,[3,4]);
+  // Meridian (az=0 and az=180 vertical circles)
+  for(let aa=0;aa<=90;aa+=2){
+    // North meridian
+    drawArc([aa,0],[aa+2,0],'#a5d6a7',1,[3,3]);
+    // South meridian  
+    drawArc([aa,180],[aa+2,180],'#a5d6a7',1,[3,3]);
   }
-  const{x:mx,y:my}=project(40,0);
-  ctx.fillStyle='#a5d6a7';ctx.font='10px sans-serif';ctx.textAlign='left';
-  ctx.fillText('Meridian',mx+6,my);
 
-  // Star
-  const{alt:sa,az:saz,zd:szd}=compute(lat,dec,ha);
-  const{x:sx,y:sy}=project(sa,saz);
+  // North South line on horizon
+  ctx.beginPath();
+  ctx.moveTo(project(0,0).x,project(0,0).y);
+  ctx.lineTo(project(0,180).x,project(0,180).y);
+  ctx.strokeStyle='rgba(165,214,167,0.3)';
+  ctx.lineWidth=0.5;
+  ctx.stroke();
+  ctx.fillStyle='#a5d6a7';
+  ctx.font='10px sans-serif';
+  ctx.textAlign='center';
+  const {x:mx,y:my}=project(30,0);
+  ctx.fillText('Meridian',mx+28,my);
+
+  // Draw Pole
+  const {x:px,y:py} = project(pole_alt,pole_az);
+  ctx.beginPath();
+  ctx.arc(px,py,5,0,Math.PI*2);
+  ctx.fillStyle='#fff176';
+  ctx.fill();
+  ctx.fillStyle='#fff176';
+  ctx.font='bold 11px sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText(poleName,px+8,py+4);
+
+  // Draw Zenith
+  ctx.beginPath();
+  ctx.arc(zx,zy,5,0,Math.PI*2);
+  ctx.fillStyle='#80deea';
+  ctx.fill();
+  ctx.fillStyle='#80deea';
+  ctx.font='bold 11px sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText('Z (Zenit)',zx+8,zy-4);
+
+  // Compute star position
+  const {alt:star_alt, az:star_az, zd:star_zd} = compute(lat,dec,ha);
+
+  const {x:sx,y:sy} = project(star_alt,star_az);
 
   // Triangle P-Z-X
-  if(sa>-10){
+  // P = pole position
+  // Z = zenith
+  // X = star
+
+  if(star_alt > -5){ // only draw if star not too far below horizon
+    // Side Z-X (vertical circle through X)
+    drawArc([star_alt,star_az],[90,0],'#ef9a9a',2);
+    // Side P-X (hour circle)
+    drawArc([pole_alt,pole_az],[star_alt,star_az],'#ef9a9a',2);
+    // Side P-Z (meridian, coloured)
+    drawArc([pole_alt,pole_az],[90,0],'#ef9a9a',2);
+
+    // Triangle fill (semi-transparent)
+    // Approximate by drawing polygon
+    const steps=20;
+    ctx.beginPath();
     const v_p=altaz_to_xyz(pole_alt,pole_az);
     const v_z=altaz_to_xyz(90,0);
-    const v_x=altaz_to_xyz(sa,saz);
-    const steps=25;
-    ctx.beginPath();
-    for(let i=0;i<=steps;i++){const v=slerp(v_p,v_z,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a>95)continue;const{x,y}=project(a,az);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
-    for(let i=0;i<=steps;i++){const v=slerp(v_z,v_x,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a>95)continue;const{x,y}=project(a,az);ctx.lineTo(x,y);}
-    for(let i=0;i<=steps;i++){const v=slerp(v_x,v_p,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a>95)continue;const{x,y}=project(a,az);ctx.lineTo(x,y);}
+    const v_x=altaz_to_xyz(star_alt,star_az);
+    // P to Z
+    for(let i=0;i<=steps;i++){const v=slerp(v_p,v_z,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a<=95){const{x,y}=project(a,az);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}}
+    // Z to X
+    for(let i=0;i<=steps;i++){const v=slerp(v_z,v_x,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a<=95){const{x,y}=project(a,az);ctx.lineTo(x,y);}}
+    // X to P
+    for(let i=0;i<=steps;i++){const v=slerp(v_x,v_p,i/steps);const[a,az]=xyz_to_altaz(v);if(90-a<=95){const{x,y}=project(a,az);ctx.lineTo(x,y);}}
     ctx.closePath();
-    ctx.fillStyle='rgba(206,147,216,0.1)';ctx.fill();
-    ctx.strokeStyle='rgba(206,147,216,0.85)';ctx.lineWidth=2;ctx.stroke();
-
-    // Side labels
-    const mid_ZX_v=slerp(v_z,v_x,0.5);const[mza,mzaz]=xyz_to_altaz(mid_ZX_v);const{x:zxmx,y:zxmy}=project(mza,mzaz);
-    ctx.fillStyle='#ef9a9a';ctx.font='10px sans-serif';ctx.textAlign='left';
-    ctx.fillText('z='+szd.toFixed(1)+'°',zxmx+6,zxmy);
-
-    const mid_PZ_v=slerp(v_p,v_z,0.5);const[pza,pzaz]=xyz_to_altaz(mid_PZ_v);const{x:pzmx,y:pzmy}=project(pza,pzaz);
-    ctx.fillStyle='rgba(255,255,255,0.55)';ctx.font='10px sans-serif';ctx.textAlign='left';
-    ctx.fillText('co-lat='+(90-Math.abs(lat)).toFixed(0)+'°',pzmx+6,pzmy);
+    ctx.fillStyle='rgba(206,147,216,0.12)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(206,147,216,0.8)';
+    ctx.lineWidth=2;
+    ctx.stroke();
   }
 
-  // Draw pole point
-  const{x:px,y:py}=project(pole_alt,pole_az);
-  ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fillStyle='#fff176';ctx.fill();
-  ctx.fillStyle='#fff176';ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillText(poleName,px+8,py+4);
+  // Draw star
+  ctx.beginPath();
+  ctx.arc(sx,sy,9,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,183,77,0.3)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(sx,sy,5,0,Math.PI*2);
+  ctx.fillStyle='#ffb74d';
+  ctx.fill();
 
-  // Zenith
-  ctx.beginPath();ctx.arc(CX,CY,5,0,Math.PI*2);ctx.fillStyle='#80deea';ctx.fill();
-  ctx.fillStyle='#80deea';ctx.font='bold 11px sans-serif';ctx.textAlign='left';ctx.fillText('Z (Zenit)',CX+8,CY-4);
+  // Star label
+  ctx.fillStyle='#ffb74d';
+  ctx.font='bold 12px sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText('X (Bintang)',sx+10,sy-5);
 
-  // Star glow
-  ctx.beginPath();ctx.arc(sx,sy,9,0,Math.PI*2);ctx.fillStyle='rgba(255,183,77,0.25)';ctx.fill();
-  ctx.beginPath();ctx.arc(sx,sy,5,0,Math.PI*2);ctx.fillStyle='#ffb74d';ctx.fill();
-  ctx.fillStyle='#ffb74d';ctx.font='bold 12px sans-serif';ctx.textAlign='left';ctx.fillText('X (Bintang)',sx+10,sy-5);
-  ctx.fillStyle='#ef9a9a';ctx.font='10px sans-serif';ctx.fillText('h='+sa.toFixed(1)+'°',sx+10,sy+10);
+  // Angle labels
+  // Label altitude arc
+  const mid_alt = star_alt/2;
+  const {x:ax_l,y:ay_l}=project(mid_alt,star_az);
+  ctx.fillStyle='#ef9a9a';
+  ctx.font='11px sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText('h='+star_alt.toFixed(1)+'°',ax_l+6,ay_l);
 
-  if(sa<0){
-    ctx.fillStyle='rgba(239,154,154,0.7)';ctx.font='12px sans-serif';ctx.textAlign='center';
+  // Label PZ side (co-latitude = 90-lat)
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  ctx.font='10px sans-serif';
+  const colat = 90-Math.abs(lat);
+  const {x:pz_x,y:pz_y}=project(45,lat>=0?0:180);
+  ctx.fillText('PZ='+colat.toFixed(0)+'°',pz_x+8,pz_y);
+
+  // Below horizon line
+  if(star_alt < 0){
+    ctx.fillStyle='rgba(239,154,154,0.7)';
+    ctx.font='12px sans-serif';
+    ctx.textAlign='center';
     ctx.fillText('⚠ Bintang di bawah cakrawala',CX,CY+R-20);
   }
 
-  // Info cards
-  document.getElementById('i-lat').textContent=Math.abs(lat)+'° '+(lat>=0?'U':'S');
-  document.getElementById('i-dec').textContent=dec+'°';
-  document.getElementById('i-ha').textContent=ha+'°';
-  document.getElementById('i-alt').textContent=sa.toFixed(1)+'°';
-  document.getElementById('i-az').textContent=saz.toFixed(1)+'°';
-  document.getElementById('i-z').textContent=szd.toFixed(1)+'°';
+  // Update info cards
+  document.getElementById('i-lat').textContent = Math.abs(lat)+'° '+(lat>=0?'U':'S');
+  document.getElementById('i-dec').textContent = dec+'°';
+  document.getElementById('i-ha').textContent = ha+'°';
+  document.getElementById('i-alt').textContent = star_alt.toFixed(1)+'°';
+  document.getElementById('i-az').textContent = star_az.toFixed(1)+'°';
+  document.getElementById('i-z').textContent = star_zd.toFixed(1)+'°';
 
-  // === EARTH DIAGRAM (diperbaiki, lebih besar, dengan label) ===
+  // Earth diagram (kecil, pojok kiri bawah)
   drawEarth(lat);
 }
 
 function drawEarth(phi){
-  const ex=72, ey=H-78, er=48;
-
-  // Background panel
-  ctx.fillStyle='rgba(5,10,30,0.75)';
-  ctx.beginPath();
-  roundRect(ctx, ex-er-18, ey-er-28, (er+18)*2, er*2+58, 10);
-  ctx.fill();
-  ctx.strokeStyle='rgba(100,150,255,0.2)';
-  ctx.lineWidth=0.8;
-  ctx.stroke();
-
-  // Judul "Tampak Samping"
-  ctx.fillStyle='rgba(255,255,255,0.35)';
-  ctx.font='9px sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('TAMPAK SAMPING',ex,ey-er-16);
-
+  const ex=60, ey=H-70, er=40;
   // Earth circle
   ctx.beginPath();
   ctx.arc(ex,ey,er,0,Math.PI*2);
-  const earthGrad=ctx.createRadialGradient(ex-10,ey-10,2,ex,ey,er);
-  earthGrad.addColorStop(0,'#1a4a8a');
-  earthGrad.addColorStop(1,'#0a2040');
-  ctx.fillStyle=earthGrad;
+  ctx.fillStyle='#0d3b6e';
   ctx.fill();
-  ctx.strokeStyle='rgba(100,180,255,0.5)';
-  ctx.lineWidth=1.2;
+  ctx.strokeStyle='rgba(100,180,255,0.4)';
+  ctx.lineWidth=1;
   ctx.stroke();
 
-  // Latitude circles (visual guides)
-  [-60,-30,30,60].forEach(pp=>{
-    const rr=er*Math.cos(deg(pp));
-    const yy=ey-er*Math.sin(deg(pp));
+  // Equator line
+  ctx.beginPath();
+  ctx.moveTo(ex-er,ey);
+  ctx.lineTo(ex+er,ey);
+  ctx.strokeStyle='rgba(100,200,255,0.5)';
+  ctx.lineWidth=0.8;
+  ctx.stroke();
+
+  // Axis
+  ctx.beginPath();
+  ctx.moveTo(ex,ey-er-8);
+  ctx.lineTo(ex,ey+er+8);
+  ctx.strokeStyle='rgba(255,255,255,0.3)';
+  ctx.lineWidth=0.8;
+  ctx.stroke();
+
+  // Observer position
+  const phi_rad = deg(phi);
+  const ox = ex + er*Math.cos(Math.PI/2-phi_rad)*0.95;
+  const oy = ey - er*Math.sin(Math.PI/2-phi_rad)*0.95;
+  ctx.beginPath();
+  ctx.arc(ox,oy,4,0,Math.PI*2);
+  ctx.fillStyle='#ffb74d';
+  ctx.fill();
+
+  // Latitude lines
+  [-30,-60,30,60].forEach(pp=>{
+    const rr = er*Math.cos(deg(pp));
+    const yy = ey - er*Math.sin(deg(pp));
     ctx.beginPath();
-    ctx.ellipse(ex,yy,rr,rr*0.18,0,0,Math.PI*2);
-    ctx.strokeStyle='rgba(100,200,255,0.12)';
+    ctx.arc(ex,yy,rr,0,Math.PI*2);
+    ctx.strokeStyle='rgba(100,200,255,0.15)';
     ctx.lineWidth=0.5;
     ctx.stroke();
   });
 
-  // Ekuator (garis tebal)
-  ctx.beginPath();
-  ctx.ellipse(ex,ey,er,er*0.18,0,0,Math.PI*2);
-  ctx.strokeStyle='rgba(79,195,247,0.6)';
-  ctx.lineWidth=1.2;
-  ctx.stroke();
-  ctx.fillStyle='rgba(79,195,247,0.7)';
-  ctx.font='9px sans-serif';
+  ctx.fillStyle='rgba(255,255,255,0.6)';
+  ctx.font='10px sans-serif';
   ctx.textAlign='left';
-  ctx.fillText('Ekuator',ex+er+3,ey+3);
-
-  // Sumbu rotasi (vertikal)
-  ctx.beginPath();
-  ctx.moveTo(ex,ey-er-10);
-  ctx.lineTo(ex,ey+er+10);
-  ctx.strokeStyle='rgba(255,255,255,0.4)';
-  ctx.lineWidth=1;
-  ctx.setLineDash([3,3]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Label Kutub Utara
-  ctx.fillStyle='rgba(255,255,200,0.8)';
-  ctx.font='bold 9px sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('Kutub U',ex,ey-er-14);
-
-  // Label Kutub Selatan
-  ctx.fillStyle='rgba(200,220,255,0.8)';
-  ctx.font='bold 9px sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('Kutub S',ex,ey+er+18);
-
-  // Observer dot
-  const phi_rad=deg(phi);
-  const obs_x=ex+er*Math.cos(Math.PI/2-phi_rad)*0.92;
-  const obs_y=ey-er*Math.sin(Math.PI/2-phi_rad)*0.92;
-  // Glow
-  ctx.beginPath();ctx.arc(obs_x,obs_y,7,0,Math.PI*2);
-  ctx.fillStyle='rgba(255,183,77,0.25)';ctx.fill();
-  // Dot
-  ctx.beginPath();ctx.arc(obs_x,obs_y,4,0,Math.PI*2);
-  ctx.fillStyle='#ffb74d';ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=0.8;ctx.stroke();
-
-  // Garis lintang dari sumbu ke titik
-  ctx.beginPath();
-  ctx.moveTo(ex,obs_y);
-  ctx.lineTo(obs_x,obs_y);
-  ctx.strokeStyle='rgba(255,183,77,0.4)';
-  ctx.lineWidth=0.6;
-  ctx.setLineDash([2,2]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Label φ
-  const lblX = obs_x > ex ? obs_x+7 : obs_x-7;
-  const align = obs_x > ex ? 'left' : 'right';
-  ctx.fillStyle='#ffb74d';
-  ctx.font='bold 9px sans-serif';
-  ctx.textAlign=align;
-  ctx.fillText('φ='+phi+'°',lblX,obs_y+3);
-
-  // "Kamu di sini" label
-  ctx.fillStyle='rgba(255,255,255,0.4)';
-  ctx.font='9px sans-serif';
-  ctx.textAlign='center';
-  ctx.fillText('← Kamu di sini',ex,ey+er+30);
-
-  // Panah arah Timur (masuk ke dalam layar)
-  ctx.fillStyle='rgba(255,255,255,0.3)';
-  ctx.font='9px sans-serif';
-  ctx.textAlign='right';
-  ctx.fillText('(Timur: masuk layar)',ex+er+1,ey-er+8);
-}
-
-function roundRect(c,x,y,w,h,r){
-  c.beginPath();
-  c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);
-  c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);
-  c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);
-  c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);
-  c.closePath();
+  ctx.fillText('φ='+phi+'°',ox+6,oy+3);
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.fillText('Posisi kamu di Bumi',ex-34,ey+er+18);
 }
 
 draw();
